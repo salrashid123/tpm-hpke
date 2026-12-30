@@ -58,7 +58,7 @@ import (
 	
 	hpkePubKey, err = kem.NewPublicKey(ecdhPub.Bytes())
 
-    // encrypt some data and add context
+	// encrypt some data and add context
 
 	info := []byte("app-context")
 	msg := []byte("secret payload")
