@@ -67,36 +67,33 @@ import (
 	ciphertext, err := hpke.Seal(hpkePubKey, kdf, aead, info, msg)
 	fmt.Printf("ciphertext: %s\n", hex.EncodeToString(ciphertext))
 
-    // now decrypt
+	// now decrypt
 
-    // open TPM
-    rwr, _ = tpmutil.OpenTPM("/dev/tpm0")
+	// open TPM
+	rwr, _ = tpmutil.OpenTPM("/dev/tpm0")
 
-    // read the TPM Private Key file
+	// read the TPM Private Key file
 	privBYtes, err := os.ReadFile("/path/to/tpmPrivateKey.pem")
 
-    // decode it to get a KeyFile object
+	// decode it to get a KeyFile object
 	kf, err := keyfile.Decode(privBYtes)
 
-    // now decrypt
+	// now decrypt
 	plaintext, err := tpmhpke.Open(rwr, kf, kem, kdf, aead, info, ciphertext)
 
 	fmt.Printf("plaintext: %s\n", string(plaintext))
 
 	// // Test with sender, recipient and AAD
 	// aad := []byte("myaad")
-    // // encrypt
+	// // encrypt
 	// enc, sender, err := hpke.NewSender(hpkePubKey, kdf, aead, info)
 	// sciphertext, err := sender.Seal(aad, msg)
 	// fmt.Printf("ciphertext: %s\n", hex.EncodeToString(sciphertext))
 
-    // // decrypt
+	// // decrypt
 	// rdec, err := tpmhpke.NewRecipient(rwr, kf, kem, kdf, aead, info, enc)
 	// dec, err := rdec.Open(aad, sciphertext)
 	// fmt.Printf("PlainText as recipient: %s\n", string(dec))
-
-
-
 ```
 
 ### Setup
