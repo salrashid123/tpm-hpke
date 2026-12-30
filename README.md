@@ -34,40 +34,40 @@ Assume the PEM keys were generated, for `DHKEM(P-256, HKDF-SHA256)`, its somethi
 
 ```golang
 import (
-	"crypto"
 	"crypto/ecdh"
 	"crypto/ecdsa"
 	"crypto/hpke"
-	"crypto/x509"
-	"encoding/hex"
-	"encoding/pem"
 
 	keyfile "github.com/foxboron/go-tpm-keyfiles"
-	"github.com/google/go-tpm/tpm2/transport"
-	"github.com/google/go-tpm/tpmutil"
+
 	tpmhpke "github.com/salrashid123/tpm-hpke"
 )
+
+	// Encrypt
+
+	// define HPKE suite
+	kem = hpke.DHKEM(ecdh.P256())	
+	kdf, aead := hpke.HKDFSHA256(), hpke.AES256GCM()
+
+	// read the pem public key
 	pemBytes, err := os.ReadFile("/path/to/eccPublicKey.pem")
-
-	kem = hpke.DHKEM(ecdh.P256())
+	puBlock, _ := pem.Decode(pemBytes)
+	pubAny, err := x509.ParsePKIXPublicKey(puBlock.Bytes)
 	ecdsaPub, ok := pubAny.(*ecdsa.PublicKey)
-
 	ecdhPub, err := ecdsaPub.ECDH()
+	
 	hpkePubKey, err = kem.NewPublicKey(ecdhPub.Bytes())
 
-	puBlock, _ := pem.Decode(pemBytes)
-
-    // define HPKE suite encrypt
-
-	kdf, aead := hpke.HKDFSHA256(), hpke.AES256GCM()
+    // encrypt some data and add context
 
 	info := []byte("app-context")
 	msg := []byte("secret payload")
 
 	ciphertext, err := hpke.Seal(hpkePubKey, kdf, aead, info, msg)
+
 	fmt.Printf("ciphertext: %s\n", hex.EncodeToString(ciphertext))
 
-	// now decrypt
+	// Decrypt
 
 	// open TPM
 	rwr, _ = tpmutil.OpenTPM("/dev/tpm0")
@@ -78,7 +78,6 @@ import (
 	// decode it to get a KeyFile object
 	kf, err := keyfile.Decode(privBYtes)
 
-	// now decrypt
 	plaintext, err := tpmhpke.Open(rwr, kf, kem, kdf, aead, info, ciphertext)
 
 	fmt.Printf("plaintext: %s\n", string(plaintext))
